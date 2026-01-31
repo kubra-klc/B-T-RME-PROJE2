@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luxe Beauty Center - AI Asistan</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .main-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            height: 90vh;
+            max-height: 800px;
+            overflow: hidden;
+        }
+
+        .info-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow-y: auto;
+            padding: 25px;
+            height: 90vh;
+            max-height: 800px;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .info-section {
+            margin-bottom: 25px;
+        }
+
+        .info-section h2 {
+            color: #667eea;
+            font-size: 18px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .info-item {
+            background: #f8f9ff;
+            padding: 12px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 8px;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .info-item strong {
+            color: #667eea;
+        }
+
+        .video-container {
+            position: relative;
+            width: 100%;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+            border-radius: 12px;
+        }
+
+        .map-container {
+            width: 100%;
+            height: 250px;
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .map-container iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .location-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            width: 100%;
+            justify-content: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .location-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
+        }
+
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 25px;
+            background: #f8f9ff;
+        }
+
+        .message {
+            margin-bottom: 20px;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.user {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .message.bot {
+            display: flex;
+            justify-content: flex-start;
+        }
+
+        .message-content {
+            padding: 12px 16px;
+            border-radius: 12px;
+            max-width: 80%;
+            word-wrap: break-word;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .user .message-content {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .bot .message-content {
+            background: white;
+            color: #333;
+            border: 2px solid #667eea;
+            border-bottom-left-radius: 4px;
+        }
+
+        .function-result {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 12px;
+            margin-top: 8px;
+            border-radius: 4px;
+            font-size: 13px;
+            color: #2e7d32;
+        }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+        }
+
+        .empty-state-icon {
+            font-size: 50px;
+            margin-bottom: 15px;
+        }
+
+        .empty-state p {
+            color: #999;
+            font-size: 16px;
+        }
+
+        .input-area {
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e0e0e0;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        #messageInput {
+            flex: 1;
+            padding: 12px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        #messageInput:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .send-btn {
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
+        }
+
+        @media (max-width: 1024px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+            .container, .info-container {
+                max-height: none;
+                height: auto;
+                min-height: 500px;
+            }
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .service-item {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .direction-btn {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+
+        .direction-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(76, 175, 80, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <!-- Chat Bölümü -->
+        <div class="container">
+            <div class="header">
+                <h1><i class="fas fa-spa"></i> Luxe Beauty Center</h1>
+                <p>AI Randevu Asistanı</p>
+            </div>
+
+            <div class="chat-container" id="chatContainer">
+                <div class="empty-state">
+                    <div class="empty-state-icon">💬</div>
+                    <p>Hoş geldiniz! Luxe Beauty Center'a nasıl yardımcı olabilirim?</p>
+                </div>
+            </div>
+
+            <div class="input-area">
+                <div class="input-group">
+                    <input 
+                        type="text" 
+                        id="messageInput" 
+                        placeholder="Mesajınızı yazın..." 
+                        onkeypress="handleKeyPress(event)"
+                    >
+                    <button class="send-btn" onclick="sendMessage()">Gönder</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bilgi Bölümü -->
+        <div class="info-container">
+            <div class="info-section">
+                <h2><i class="fas fa-info-circle"></i> Biz Kimiz?</h2>
+                <p style="color: #555; line-height: 1.6; font-size: 14px;">
+                    Luxe Beauty Center, İstanbul'un en prestijli güzellik merkezidir. 
+                    Profesyonel terapistlerimiz ve modern teknolojimiz ile size en iyi hizmeti sunuyoruz.
+                </p>
+            </div>
+
+            <!-- Tanıtım Videosu -->
+            <div class="info-section">
+                <h2><i class="fas fa-video"></i> Tanıtım Videosu</h2>
+                <div class="video-container">
+                    <iframe width="560" height="315" src="https://www.youtube.com/embed/dQw4w9WgXcQ" 
+                            title="Luxe Beauty Center Tanıtım" allowfullscreen="" loading="lazy"></iframe>
+                </div>
+            </div>
+
+            <!-- İletişim Bilgileri -->
+            <div class="info-section">
+                <h2><i class="fas fa-phone"></i> İletişim</h2>
+                <div class="info-item">
+                    <strong>Telefon:</strong><br> +90 212 123 45 67
+                </div>
+                <div class="info-item">
+                    <strong>Email:</strong><br> info@luxebeautycenter.com
+                </div>
+                <div class="info-item">
+                    <strong>WhatsApp:</strong><br> +90 531 123 45 67
+                </div>
+            </div>
+
+            <!-- Adres Bilgileri -->
+            <div class="info-section">
+                <h2><i class="fas fa-map-marker-alt"></i> Adresimiz</h2>
+                <div class="info-item">
+                    <strong>Konum:</strong> Beşiktaş, İstanbul
+                </div>
+                <div class="info-item">
+                    <strong>Adres:</strong> Ortaköy Cad. No: 45/A, 34340 Beşiktaş
+                </div>
+                <div class="info-item">
+                    <strong>Çalışma:</strong> Pzt-Cmt 10:00-20:00
+                </div>
+            </div>
+
+            <!-- Harita -->
+            <div class="info-section">
+                <h2><i class="fas fa-map"></i> Konumumuz</h2>
+                <div class="map-container">
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3009.4050066605237!2d29.00255!3d41.04316!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x14cab7c7f7f7f7f7%3A0x0!2sBe%C5%9Fikt%C3%A7!5e0!3m2!1str!2str!4v1234567890" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+                </div>
+                <button class="location-btn" onclick="getDirections()">
+                    <i class="fas fa-directions"></i> Yol Tarifini Aç
+                </button>
+            </div>
+
+            <!-- Hizmetlerimiz -->
+            <div class="info-section">
+                <h2><i class="fas fa-star"></i> Hizmetlerimiz</h2>
+                <div class="services-grid">
+                    <div class="service-item">Lazer Epilasyon</div>
+                    <div class="service-item">Protez Tırnak</div>
+                    <div class="service-item">Cilt Bakımı</div>
+                    <div class="service-item">Masaj Terapisi</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chatContainer = document.getElementById('chatContainer');
+        const messageInput = document.getElementById('messageInput');
+        const API_URL = window.location.origin + '/chat';
+        
+        // Session ID olustur
+        const SESSION_ID = 'session_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+
+        // Merkez Bilgileri
+        const BEAUTY_CENTER = {
+            name: 'Luxe Beauty Center',
+            lat: 41.04316,
+            lng: 29.00255,
+            address: 'Ortaköy Caddesi No: 45/A, 34340 Beşiktaş/İstanbul'
+        };
+
+        let firstMessage = true;
+
+        function addMessage(text, isUser, appointmentResult = null) {
+            if (firstMessage) {
+                chatContainer.innerHTML = '';
+                firstMessage = false;
+            }
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isUser ? 'user' : 'bot'}`;
+
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            contentDiv.innerHTML = text;
+
+            messageDiv.appendChild(contentDiv);
+
+            if (appointmentResult && appointmentResult.success) {
+                const resultDiv = document.createElement('div');
+                resultDiv.className = 'function-result';
+                resultDiv.innerHTML = `<strong>Randevu Kaydedildi!</strong><br>ID: ${appointmentResult.randevu_id}`;
+                messageDiv.appendChild(resultDiv);
+            }
+
+            chatContainer.appendChild(messageDiv);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+            if (!message) return;
+
+            addMessage(message, true);
+            messageInput.value = '';
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ message: message, session_id: SESSION_ID })
+                });
+
+                const data = await response.json();
+                
+                let botMessage = data.response || 'Yanıt alınamadı.';
+                let appointmentData = null;
+
+                if (data.appointment && data.appointment.success) {
+                    appointmentData = data.appointment;
+                }
+
+                addMessage(botMessage, false, appointmentData);
+            } catch (error) {
+                console.error('Hata:', error);
+                addMessage('İletişim hatası. Lütfen tekrar deneyin.', false);
+            }
+        }
+
+        function getDirections() {
+            // Kullanıcının konumunu al
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    function(position) {
+                        const userLat = position.coords.latitude;
+                        const userLng = position.coords.longitude;
+                        
+                        // Google Maps yol tarifini aç
+                        const url = `https://www.google.com/maps/dir/${userLat},${userLng}/${BEAUTY_CENTER.lat},${BEAUTY_CENTER.lng}`;
+                        window.open(url, '_blank');
+                        
+                        // Sohbete mesaj ekle
+                        addMessage(`Konumunuz algılandı. Google Maps'te yol tarifi açılıyor...`, false);
+                    },
+                    function(error) {
+                        // Konumu alamamazsa, sadece merkezi haritada aç
+                        const url = `https://www.google.com/maps/search/${BEAUTY_CENTER.lat},${BEAUTY_CENTER.lng}`;
+                        window.open(url, '_blank');
+                        addMessage(`${BEAUTY_CENTER.name} Google Maps'te açılıyor...`, false);
+                    }
+                );
+            } else {
+                addMessage('Konum servisi tarayıcınızda desteklenmiyor.', false);
+            }
+        }
+    </script>
+</body>
+</html>
